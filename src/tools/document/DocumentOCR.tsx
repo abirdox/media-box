@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { createWorker } from 'tesseract.js';
+import Tesseract from 'tesseract.js';
 import { FileText, Download } from 'lucide-react';
 
 interface DocumentOCRProps {
@@ -9,35 +9,36 @@ interface DocumentOCRProps {
 const DocumentOCR = ({ file }: DocumentOCRProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [extractedText, setExtractedText] = useState<string>('');
-  
+  const [extractedText, setExtractedText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
   const processImage = async () => {
     setIsProcessing(true);
     setProgress(0);
-    
+    setExtractedText('');
+    setError(null);
+
+    const imageUrl = URL.createObjectURL(file);
+
     try {
-      const worker = await createWorker({
+      const { data } = await Tesseract.recognize(imageUrl, 'eng', {
         logger: m => {
           if (m.status === 'recognizing text') {
             setProgress(Math.round(m.progress * 100));
           }
         },
       });
-      
-      await worker.loadLanguage('eng');
-      await worker.initialize('eng');
-      
-      const { data: { text } } = await worker.recognize(file);
-      setExtractedText(text);
-      
-      await worker.terminate();
-    } catch (error) {
-      console.error('OCR Error:', error);
+
+      setExtractedText(data.text);
+    } catch (err) {
+      console.error('OCR Error:', err);
+      setError('Failed to extract text from the document.');
     } finally {
+      URL.revokeObjectURL(imageUrl); // Clean up
       setIsProcessing(false);
     }
   };
-  
+
   const downloadText = () => {
     const blob = new Blob([extractedText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
@@ -60,7 +61,7 @@ const DocumentOCR = ({ file }: DocumentOCRProps) => {
           </div>
           <FileText className="w-8 h-8 text-indigo-600" />
         </div>
-        
+
         <div className="space-y-4">
           <div className="flex items-center space-x-2">
             <button
@@ -70,7 +71,7 @@ const DocumentOCR = ({ file }: DocumentOCRProps) => {
             >
               {isProcessing ? `Processing (${progress}%)` : 'Extract Text'}
             </button>
-            
+
             {extractedText && (
               <button
                 onClick={downloadText}
@@ -81,7 +82,9 @@ const DocumentOCR = ({ file }: DocumentOCRProps) => {
               </button>
             )}
           </div>
-          
+
+          {error && <div className="text-red-500 text-sm">{error}</div>}
+
           {extractedText && (
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -90,7 +93,7 @@ const DocumentOCR = ({ file }: DocumentOCRProps) => {
               <textarea
                 value={extractedText}
                 readOnly
-                className="w-full h-64 p-3 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full h-64 resize-none p-3 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
           )}

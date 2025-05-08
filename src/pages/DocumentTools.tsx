@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileText, FileType, FileSearch, FilePlus2 } from 'lucide-react';
+import { FileText, FileType, FileSearch, FilePlus2, FilePlus } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
 // Document Tool Components
@@ -20,7 +20,12 @@ const DocumentTools = () => {
     setFiles([]);
     setActiveFile(null);
   }, [currentTool]);
-  
+
+  const handleNewFile = () => {
+    setFiles([]);
+    setActiveFile(null);
+  };
+
   const handleFilesAccepted = (acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
     if (acceptedFiles.length > 0) {
@@ -58,6 +63,13 @@ const DocumentTools = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-8">
         <div className="border-b border-gray-200">
           <div className="flex overflow-x-auto hide-scrollbar">
+            <button
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center rounded-md transition-colors duration-200 text-white bg-indigo-600 hover:bg-indigo-500`}
+              onClick={() => handleNewFile()}
+            >
+              <FilePlus className="w-4 h-4 mr-2" />
+              NEW
+            </button>
             <button
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'ocr' 
