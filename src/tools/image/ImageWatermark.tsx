@@ -12,6 +12,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
   const [watermarkImage, setWatermarkImage] = useState<File | null>(null);
   const [position, setPosition] = useState('center');
   const [opacity, setOpacity] = useState(50);
+  const [watermarkSize, setWatermarkSize] = useState(100); // Size of watermark (100% by default)
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Function to draw watermark on the canvas
@@ -31,9 +32,9 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
       // Draw the original image (without opacity)
       ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
 
-      // Draw watermark text or image (with opacity)
+      // Apply watermark with size and opacity
       if (watermarkType === 'text' && watermarkText) {
-        ctx.font = '40px Arial';
+        ctx.font = `${watermarkSize}px Arial`; // Use dynamic size
         ctx.fillStyle = `rgba(255, 255, 255, ${opacity / 100})`; // Apply opacity only to the watermark text
         ctx.textAlign = 'center';
         ctx.fillText(watermarkText, x, y);
@@ -44,8 +45,8 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
         watermarkImg.onload = () => {
           // Apply opacity only to the watermark image
           ctx.globalAlpha = opacity / 100; 
-          const imageWidth = 100; // Customize the watermark size
-          const imageHeight = 100;
+          const imageWidth = (watermarkSize / 100) * 100; // Customize the watermark size
+          const imageHeight = (watermarkSize / 100) * 100;
           ctx.drawImage(watermarkImg, x - imageWidth / 2, y - imageHeight / 2, imageWidth, imageHeight);
 
           // Reset the globalAlpha after drawing the watermark image
@@ -102,7 +103,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
         drawWatermark(canvas, ctx);
       }
     }
-  }, [watermarkText, watermarkImage, position, opacity, watermarkType, imagePreview]);
+  }, [watermarkText, watermarkImage, position, opacity, watermarkSize, watermarkType, imagePreview]);
 
   const handleDownload = () => {
     if (canvasRef.current) {
@@ -222,6 +223,22 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
               />
             </div>
 
+            <div>
+              <label htmlFor="size" className="flex justify-between text-sm font-medium text-gray-700 mb-1">
+                <span>Watermark Size</span>
+                <span>{watermarkSize}%</span>
+              </label>
+              <input
+                type="range"
+                id="size"
+                min="10"
+                max="200"
+                value={watermarkSize}
+                onChange={(e) => setWatermarkSize(parseInt(e.target.value))}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
+            </div>
+
             <button
               type="button"
               className="w-full mt-4 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -241,12 +258,12 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
               width={600} // Set canvas width according to image size
               height={400} // Set canvas height according to image size
               className="max-w-full max-h-[400px] mx-auto"
-            ></canvas>
+            />
             <div className="p-3 border-t border-gray-200 bg-white">
               <button
                 type="button"
-                className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 onClick={handleDownload}
+                className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <Download className="w-4 h-4 mr-1" />
                 Download
