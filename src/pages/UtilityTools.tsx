@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileText, Lock, Binary } from 'lucide-react';
+import { FileText, Lock, Binary, FilePlus } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
 const UtilityTools = () => {
@@ -21,6 +21,11 @@ const UtilityTools = () => {
         convertToBase64(files[0]);
       }
     }
+  };
+
+  const handleNewFile = () => {
+    setFile(null);
+    window.location.reload();
   };
   
   const extractMetadata = async (file: File) => {
@@ -129,6 +134,13 @@ const UtilityTools = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-8">
         <div className="border-b border-gray-200">
           <div className="flex overflow-x-auto hide-scrollbar">
+            <button
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center rounded-md transition-colors duration-200 text-white bg-indigo-600 hover:bg-indigo-500`}
+              onClick={() => handleNewFile()}
+            >
+              <FilePlus className="w-4 h-4 mr-2" />
+              NEW
+            </button>
             <button
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'metadata' 

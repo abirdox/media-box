@@ -9,7 +9,7 @@ interface SidebarProps {
 
 const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
   const location = useLocation();
-  
+
   // Close sidebar when route changes on mobile
   useEffect(() => {
     closeSidebar();
@@ -19,12 +19,12 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
     <>
       {/* Mobile sidebar overlay */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 bg-gray-600 bg-opacity-75 z-20 md:hidden" 
+        <div
+          className="fixed inset-0 bg-gray-600 bg-opacity-75 z-20 md:hidden"
           onClick={closeSidebar}
         />
       )}
-      
+
       {/* Sidebar */}
       <aside
         className={`
@@ -49,7 +49,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
             <X className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
-        
+
         <nav className="p-4 space-y-8 overflow-y-auto h-full">
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -88,7 +88,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
               </Link>
             </div>
           </div>
-          
+
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Video Tools
@@ -126,7 +126,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
               </Link>
             </div>
           </div>
-          
+
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Audio Tools
@@ -164,7 +164,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
               </Link>
             </div>
           </div>
-          
+
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Document Tools
@@ -196,25 +196,28 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
               </Link>
             </div>
           </div>
-          
+
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Utilities
             </h3>
             <div className="mt-2 space-y-1">
               <Link
+                onClick={() => window.location.href = '/utilities?tool=metadata'}
                 to="/utilities?tool=metadata"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 File Metadata
               </Link>
               <Link
+                onClick={() => window.location.href = '/utilities?tool=base64'}
                 to="/utilities?tool=base64"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Base64 Encoder/Decoder
               </Link>
               <Link
+                onClick={() => window.location.href = '/utilities?tool=encrypt'}
                 to="/utilities?tool=encrypt"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
