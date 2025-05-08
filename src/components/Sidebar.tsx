@@ -28,7 +28,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
       {/* Sidebar */}
       <aside
         className={`
-          fixed md:sticky top-0 bottom-0 left-0 md:h-[calc(100vh-4rem)] w-64 bg-white border-r border-gray-200
+          fixed md:sticky top-0 md:top-16 bottom-0 left-0 md:h-[calc(100vh-4rem)] w-64 bg-white border-r border-gray-200
           transform transition-transform duration-300 ease-in-out z-30 md:translate-x-0
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
