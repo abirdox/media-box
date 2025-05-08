@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Download, Type, Image as ImageIcon } from 'lucide-react';
 
 interface ImageWatermarkProps {
@@ -12,6 +12,108 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
   const [watermarkImage, setWatermarkImage] = useState<File | null>(null);
   const [position, setPosition] = useState('center');
   const [opacity, setOpacity] = useState(50);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // Function to draw watermark on the canvas
+  const drawWatermark = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+    const img = new Image();
+    img.src = imagePreview || '';
+
+    img.onload = () => {
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const x = getXPosition(canvasWidth);
+      const y = getYPosition(canvasHeight);
+
+      // Clear previous drawings
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw the original image (without opacity)
+      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
+
+      // Draw watermark text or image (with opacity)
+      if (watermarkType === 'text' && watermarkText) {
+        ctx.font = '40px Arial';
+        ctx.fillStyle = `rgba(255, 255, 255, ${opacity / 100})`; // Apply opacity only to the watermark text
+        ctx.textAlign = 'center';
+        ctx.fillText(watermarkText, x, y);
+      } else if (watermarkType === 'image' && watermarkImage) {
+        const watermarkImg = new Image();
+        watermarkImg.src = URL.createObjectURL(watermarkImage);
+
+        watermarkImg.onload = () => {
+          // Apply opacity only to the watermark image
+          ctx.globalAlpha = opacity / 100; 
+          const imageWidth = 100; // Customize the watermark size
+          const imageHeight = 100;
+          ctx.drawImage(watermarkImg, x - imageWidth / 2, y - imageHeight / 2, imageWidth, imageHeight);
+
+          // Reset the globalAlpha after drawing the watermark image
+          ctx.globalAlpha = 1;
+        };
+      }
+    };
+  };
+
+  const getXPosition = (canvasWidth: number) => {
+    switch (position) {
+      case 'top-left':
+      case 'center-left':
+      case 'bottom-left':
+        return 50;
+      case 'top-center':
+      case 'center':
+      case 'bottom-center':
+        return canvasWidth / 2;
+      case 'top-right':
+      case 'center-right':
+      case 'bottom-right':
+        return canvasWidth - 50;
+      default:
+        return canvasWidth / 2;
+    }
+  };
+
+  const getYPosition = (canvasHeight: number) => {
+    switch (position) {
+      case 'top-left':
+      case 'top-center':
+      case 'top-right':
+        return 50;
+      case 'center-left':
+      case 'center':
+      case 'center-right':
+        return canvasHeight / 2;
+      case 'bottom-left':
+      case 'bottom-center':
+      case 'bottom-right':
+        return canvasHeight - 50;
+      default:
+        return canvasHeight / 2;
+    }
+  };
+
+  // Automatically update canvas when any setting changes
+  useEffect(() => {
+    if (canvasRef.current) {
+      const canvas = canvasRef.current;
+      const ctx = canvas.getContext('2d');
+      if (ctx && imagePreview) {
+        drawWatermark(canvas, ctx);
+      }
+    }
+  }, [watermarkText, watermarkImage, position, opacity, watermarkType, imagePreview]);
+
+  const handleDownload = () => {
+    if (canvasRef.current) {
+      const canvas = canvasRef.current;
+      const dataURL = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = dataURL;
+      link.download = 'watermarked-image.png';
+      link.click();
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -20,9 +122,9 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Original Image</h2>
           {imagePreview && (
             <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
-              <img 
-                src={imagePreview} 
-                alt="Original" 
+              <img
+                src={imagePreview}
+                alt="Original"
                 className="max-w-full max-h-[300px] mx-auto object-contain"
               />
             </div>
@@ -33,9 +135,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Watermark Settings</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Watermark Type
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Watermark Type</label>
               <div className="flex space-x-4">
                 <button
                   type="button"
@@ -66,9 +166,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
 
             {watermarkType === 'text' ? (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Watermark Text
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Watermark Text</label>
                 <input
                   type="text"
                   value={watermarkText}
@@ -79,9 +177,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
               </div>
             ) : (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Watermark Image
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Watermark Image</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -92,9 +188,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Position
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Position</label>
               <select
                 value={position}
                 onChange={(e) => setPosition(e.target.value)}
@@ -113,10 +207,7 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
             </div>
 
             <div>
-              <label 
-                htmlFor="opacity"
-                className="flex justify-between text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="opacity" className="flex justify-between text-sm font-medium text-gray-700 mb-1">
                 <span>Opacity</span>
                 <span>{opacity}%</span>
               </label>
@@ -145,27 +236,17 @@ const ImageWatermark: React.FC<ImageWatermarkProps> = ({ file, imagePreview }) =
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Preview</h2>
         {imagePreview ? (
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
-            <div className="relative">
-              <img 
-                src={imagePreview} 
-                alt="Preview" 
-                className="max-w-full max-h-[400px] mx-auto object-contain"
-              />
-              {watermarkType === 'text' && watermarkText && (
-                <div 
-                  className="absolute inset-0 flex items-center justify-center"
-                  style={{ opacity: opacity / 100 }}
-                >
-                  <span className="text-4xl font-bold text-white mix-blend-overlay">
-                    {watermarkText}
-                  </span>
-                </div>
-              )}
-            </div>
+            <canvas
+              ref={canvasRef}
+              width={600} // Set canvas width according to image size
+              height={400} // Set canvas height according to image size
+              className="max-w-full max-h-[400px] mx-auto"
+            ></canvas>
             <div className="p-3 border-t border-gray-200 bg-white">
               <button
                 type="button"
                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                onClick={handleDownload}
               >
                 <Download className="w-4 h-4 mr-1" />
                 Download

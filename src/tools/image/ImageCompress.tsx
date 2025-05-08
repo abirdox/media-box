@@ -9,6 +9,47 @@ interface ImageCompressProps {
 const ImageCompress: React.FC<ImageCompressProps> = ({ file, imagePreview }) => {
   const [quality, setQuality] = useState(80);
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
+  const [compressedUrl, setCompressedUrl] = useState<string | null>(null);
+
+  const handleCompress = () => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target?.result as string;
+
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.drawImage(img, 0, 0);
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return;
+            setCompressedSize(blob.size);
+            const newUrl = URL.createObjectURL(blob);
+            setCompressedUrl(newUrl);
+          },
+          'image/jpeg',
+          quality / 100
+        );
+      };
+    };
+  };
+
+  const handleDownload = () => {
+    if (!compressedUrl) return;
+    const link = document.createElement('a');
+    link.href = compressedUrl;
+    link.download = `compressed-${file.name}`;
+    link.click();
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -58,6 +99,7 @@ const ImageCompress: React.FC<ImageCompressProps> = ({ file, imagePreview }) => 
 
             <button
               type="button"
+              onClick={handleCompress}
               className="w-full mt-4 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               Compress Image
@@ -68,23 +110,22 @@ const ImageCompress: React.FC<ImageCompressProps> = ({ file, imagePreview }) => 
 
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Compressed Preview</h2>
-        {imagePreview ? (
+        {compressedUrl ? (
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
             <img 
-              src={imagePreview} 
+              src={compressedUrl} 
               alt="Compressed" 
               className="max-w-full max-h-[400px] mx-auto object-contain"
             />
             <div className="p-3 border-t border-gray-200 bg-white">
-              {compressedSize && (
-                <p className="text-sm text-gray-500">
-                  Compressed size: {(compressedSize / 1024).toFixed(1)} KB
-                  <br />
-                  Reduction: {((1 - compressedSize / file.size) * 100).toFixed(1)}%
-                </p>
-              )}
+              <p className="text-sm text-gray-500">
+                Compressed size: {(compressedSize! / 1024).toFixed(1)} KB
+                <br />
+                Reduction: {((1 - compressedSize! / file.size) * 100).toFixed(1)}%
+              </p>
               <button
                 type="button"
+                onClick={handleDownload}
                 className="mt-3 inline-flex items-center px-3 py-1.5 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <Download className="w-4 h-4 mr-1" />
