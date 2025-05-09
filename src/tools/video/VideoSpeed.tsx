@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Play, Download } from 'lucide-react';
+import { apiUrl } from '../../config';
 
 interface VideoSpeedProps {
   file: File;
@@ -23,11 +24,26 @@ const VideoSpeed: React.FC<VideoSpeedProps> = ({ file, videoPreview }) => {
 
   const processVideo = async () => {
     setIsProcessing(true);
-    // In a real implementation, we would process the video here
-    // For now, we'll just simulate processing
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setProcessedVideo(videoPreview);
-    setIsProcessing(false);
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('speed', speed.toString());
+
+    try {
+      const response = await fetch(`${apiUrl}/media/speed`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error('Failed to process video');
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      setProcessedVideo(url);
+    } catch (error) {
+      console.error('Error processing video:', error);
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const downloadVideo = () => {

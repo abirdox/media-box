@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Scissors, Image, Type, Clock, Play } from 'lucide-react';
+import { Scissors, Image, Type, Clock, Play, FilePlus, Activity } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
 // Video Tool Components
@@ -9,6 +9,7 @@ import VideoExtract from '../tools/video/VideoExtract';
 import VideoOverlay from '../tools/video/VideoOverlay';
 import VideoSpeed from '../tools/video/VideoSpeed';
 import VideoPlayer from '../tools/video/VideoPlayer';
+import VideoToAudio from '../tools/video/VideoToAudio';
 
 const VideoTools = () => {
   const [searchParams] = useSearchParams();
@@ -48,6 +49,12 @@ const VideoTools = () => {
     }
   };
   
+  const handleNewFile = () => {
+    setFiles([]);
+    setActiveFile(null);
+    setVideoPreview(null);
+  };
+  
   const renderTool = () => {
     if (!activeFile) {
       return (
@@ -66,6 +73,8 @@ const VideoTools = () => {
         return <VideoOverlay file={activeFile} videoPreview={videoPreview} />;
       case 'speed':
         return <VideoSpeed file={activeFile} videoPreview={videoPreview} />;
+      case 'audio':
+        return <VideoToAudio file={activeFile} videoPreview={videoPreview} />;
       case 'player':
         return <VideoPlayer file={activeFile} videoPreview={videoPreview} />;
       default:
@@ -80,6 +89,13 @@ const VideoTools = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-8">
         <div className="border-b border-gray-200">
           <div className="flex overflow-x-auto hide-scrollbar">
+            <button
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center rounded-md transition-colors duration-200 text-white bg-indigo-600 hover:bg-indigo-500`}
+              onClick={() => handleNewFile()}
+            >
+              <FilePlus className="w-4 h-4 mr-2" />
+              NEW
+            </button>
             <button
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'trim' 
@@ -123,6 +139,17 @@ const VideoTools = () => {
             >
               <Clock className="w-4 h-4 mr-2" />
               Change Speed
+            </button>
+            <button
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
+                currentTool === 'audio' 
+                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+              onClick={() => window.location.href = '/video-tools?tool=audio'}
+            >
+              <Activity className="w-4 h-4 mr-2" />
+              To Audio
             </button>
             <button
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Scissors, Play, Download } from 'lucide-react';
-import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { fetchFile } from '@ffmpeg/util';
+import { apiUrl } from '../../config';
 
 interface VideoTrimProps {
   file: File;
@@ -16,8 +15,7 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
   const [processedVideo, setProcessedVideo] = useState<string | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const ffmpegRef = useRef(new FFmpeg());
-  
+
   useEffect(() => {
     if (videoRef.current && videoPreview) {
       videoRef.current.addEventListener('loadedmetadata', () => {
@@ -30,23 +28,12 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
     }
   }, [videoPreview]);
 
-  useEffect(() => {
-    // Load FFmpeg
-    const loadFFmpeg = async () => {
-      const ffmpeg = ffmpegRef.current;
-      if (!ffmpeg.loaded) {
-        await ffmpeg.load();
-      }
-    };
-    loadFFmpeg();
-  }, []);
-  
   const formatTime = (time: number): string => {
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   };
-  
+
   const handleStartTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newStartTime = parseFloat(e.target.value);
     if (newStartTime < endTime) {
@@ -56,7 +43,7 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
       }
     }
   };
-  
+
   const handleEndTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEndTime = parseFloat(e.target.value);
     if (newEndTime > startTime) {
@@ -66,58 +53,49 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
       }
     }
   };
-  
+
   const seekToTime = (time: number) => {
     if (videoRef.current) {
       videoRef.current.currentTime = time;
     }
   };
-  
+
+
   const trimVideo = async () => {
-    if (!videoPreview || !videoRef.current || !file) return;
-    
+    if (!file || startTime >= endTime) return;
+
     setIsProcessing(true);
     setProgress(0);
-    
+
     try {
-      const ffmpeg = ffmpegRef.current;
-      
-      // Write input file to memory
-      await ffmpeg.writeFile('input.mp4', await fetchFile(file));
-      
-      // Set up progress tracking
-      ffmpeg.on('progress', ({ progress }) => {
-        setProgress(Math.round(progress * 100));
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('startTime', startTime.toString());
+      formData.append('endTime', endTime.toString());
+
+      setProgress(30);
+      const response = await fetch(`${apiUrl}/media/trim`, {
+        method: 'POST',
+        body: formData,
       });
-      
-      // Execute FFmpeg command
-      const duration = endTime - startTime;
-      await ffmpeg.exec([
-        '-i', 'input.mp4',
-        '-ss', startTime.toString(),
-        '-t', duration.toString(),
-        '-c:v', 'copy',
-        '-c:a', 'copy',
-        'output.mp4'
-      ]);
-      
-      // Read the output file
-      const data = await ffmpeg.readFile('output.mp4');
-      const blob = new Blob([data], { type: 'video/mp4' });
+
+      if (!response.ok) throw new Error('Failed to trim video.');
+
+      const blob = await response.blob();
       const url = URL.createObjectURL(blob);
-      
+
       setProcessedVideo(url);
-      setProgress(100);
     } catch (error) {
-      console.error('Error trimming video:', error);
+      console.error('Error uploading/trimming video:', error);
     } finally {
       setIsProcessing(false);
+      setProgress(100);
     }
   };
-  
+
   const downloadVideo = () => {
     if (!processedVideo) return;
-    
+
     const link = document.createElement('a');
     link.href = processedVideo;
     link.download = `trimmed-${file.name}`;
@@ -125,17 +103,17 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
     link.click();
     document.body.removeChild(link);
   };
-  
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Original Video</h2>
         {videoPreview && (
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-black">
-            <video 
+            <video
               ref={videoRef}
-              src={videoPreview} 
-              className="w-full aspect-video" 
+              src={videoPreview}
+              className="w-full aspect-video"
               controls
             />
             <div className="p-3 border-t border-gray-200 bg-white">
@@ -145,16 +123,13 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
             </div>
           </div>
         )}
-        
+
         <div className="mt-6">
           <h3 className="text-md font-medium text-gray-900 mb-3">Trim Settings</h3>
           <div className="space-y-4">
             <div>
               <div className="flex justify-between mb-1">
-                <label 
-                  htmlFor="startTime" 
-                  className="block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="startTime" className="block text-sm font-medium text-gray-700">
                   Start Time: {formatTime(startTime)}
                 </label>
                 <button
@@ -177,13 +152,10 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
                 className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
               />
             </div>
-            
+
             <div>
               <div className="flex justify-between mb-1">
-                <label 
-                  htmlFor="endTime" 
-                  className="block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="endTime" className="block text-sm font-medium text-gray-700">
                   End Time: {formatTime(endTime)}
                 </label>
                 <button
@@ -206,13 +178,13 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
                 className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
               />
             </div>
-            
+
             <div className="pt-2">
               <p className="text-sm text-gray-500">
                 Selected duration: {formatTime(endTime - startTime)}
               </p>
             </div>
-            
+
             <button
               type="button"
               onClick={trimVideo}
@@ -225,16 +197,12 @@ const VideoTrim = ({ file, videoPreview }: VideoTrimProps) => {
           </div>
         </div>
       </div>
-      
+
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Trimmed Video Preview</h2>
         {processedVideo ? (
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-black">
-            <video 
-              src={processedVideo} 
-              className="w-full aspect-video" 
-              controls
-            />
+            <video src={processedVideo} className="w-full aspect-video" controls />
             <div className="p-3 border-t border-gray-200 bg-white">
               <p className="text-sm text-gray-500">
                 New duration: {formatTime(endTime - startTime)}

@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Volume2, Download } from 'lucide-react';
-import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { fetchFile } from '@ffmpeg/util';
+import { apiUrl } from '../../config';
 
 interface AudioVolumeProps {
   file: File;
@@ -14,7 +13,6 @@ const AudioVolume = ({ file, audioPreview }: AudioVolumeProps) => {
   const [processedAudio, setProcessedAudio] = useState<string | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const ffmpegRef = useRef(new FFmpeg());
 
   const handleVolumeChange = (newVolume: number) => {
     setVolume(newVolume);
@@ -25,36 +23,27 @@ const AudioVolume = ({ file, audioPreview }: AudioVolumeProps) => {
 
   const processAudio = async () => {
     if (!audioPreview || !file) return;
-    
+
     setIsProcessing(true);
     setProgress(0);
-    
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('volume', (volume / 100).toString());
+
     try {
-      const ffmpeg = ffmpegRef.current;
-      if (!ffmpeg.loaded) {
-        await ffmpeg.load();
-      }
-      
-      // Write input file to memory
-      await ffmpeg.writeFile('input', await fetchFile(file));
-      
-      // Set up progress tracking
-      ffmpeg.on('progress', ({ progress }) => {
-        setProgress(Math.round(progress * 100));
+      const response = await fetch(`${apiUrl}/media/adjust-audio-volume`, {
+        method: 'POST',
+        body: formData,
       });
-      
-      // Execute FFmpeg command to change volume
-      await ffmpeg.exec([
-        '-i', 'input',
-        '-filter:a', `volume=${volume/100}`,
-        'output'
-      ]);
-      
-      // Read the output file
-      const data = await ffmpeg.readFile('output');
-      const blob = new Blob([data], { type: file.type });
+
+      if (!response.ok) {
+        throw new Error('Failed to process audio');
+      }
+
+      // Create a blob from the response (audio file)
+      const blob = await response.blob();
       const url = URL.createObjectURL(blob);
-      
       setProcessedAudio(url);
       setProgress(100);
     } catch (error) {
@@ -66,10 +55,10 @@ const AudioVolume = ({ file, audioPreview }: AudioVolumeProps) => {
 
   const downloadAudio = () => {
     if (!processedAudio) return;
-    
+
     const link = document.createElement('a');
     link.href = processedAudio;
-    link.download = `volume-adjusted-${file.name}`;
+    link.download = `volume-adjusted-${file.name}`; // Filename for the download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -86,7 +75,7 @@ const AudioVolume = ({ file, audioPreview }: AudioVolumeProps) => {
             className="w-full"
           />
         </div>
-        
+
         <div className="space-y-4">
           <div>
             <label 
