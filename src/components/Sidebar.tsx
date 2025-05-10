@@ -100,30 +100,30 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
               Video Tools
             </h3>
             <div className="mt-2 space-y-1">
-              <Link
+              {/* <Link
                 to="/video-tools?tool=trim"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Trim Video
-              </Link>
+              </Link> */}
               <Link
                 to="/video-tools?tool=extract"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Extract Frames
               </Link>
-              <Link
+              {/* <Link
                 to="/video-tools?tool=overlay"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Add Overlays
-              </Link>
-              <Link
+              </Link> */}
+              {/* <Link
                 to="/video-tools?tool=speed"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Change Speed
-              </Link>
+              </Link> */}
               <Link
                 to="/video-tools?tool=audio"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"

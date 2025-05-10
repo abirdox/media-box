@@ -96,7 +96,7 @@ const VideoTools = () => {
               <FilePlus className="w-4 h-4 mr-2" />
               NEW
             </button>
-            <Link
+            {/* <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'trim' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
@@ -106,7 +106,7 @@ const VideoTools = () => {
             >
               <Scissors className="w-4 h-4 mr-2" />
               Trim Video
-            </Link>
+            </Link> */}
             <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'extract' 
@@ -118,7 +118,7 @@ const VideoTools = () => {
               <Image className="w-4 h-4 mr-2" />
               Extract Frames
             </Link>
-            <Link
+            {/* <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'overlay' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
@@ -128,8 +128,8 @@ const VideoTools = () => {
             >
               <Type className="w-4 h-4 mr-2" />
               Add Overlays
-            </Link>
-            <Link
+            </Link> */}
+            {/* <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'speed' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
@@ -139,7 +139,7 @@ const VideoTools = () => {
             >
               <Clock className="w-4 h-4 mr-2" />
               Change Speed
-            </Link>
+            </Link> */}
             <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'audio' 
