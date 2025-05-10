@@ -1,1 +1,1 @@
-export const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+export const apiUrl = import.meta.env.VITE_API_URL || 'https://js-common-services-nestjs-backend.onrender.com';
