@@ -20,16 +20,22 @@ const Header = ({ toggleSidebar }: HeaderProps) => {
               <span className="sr-only">Open sidebar</span>
               <Menu className="h-6 w-6" aria-hidden="true" />
             </button>
-            
+
             <Link to="/" className="flex items-center">
               <div className="w-8 h-8 rounded bg-indigo-600 flex items-center justify-center mr-2">
-                <Settings className="w-5 h-5 text-white" />
+                {/* <Settings className="w-5 h-5 text-white" /> */}
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+                  <rect width="64" height="64" fill="#463dd9" rx="10" />
+                  <rect x="12" y="12" width="40" height="40" fill="none" stroke="white" stroke-width="6" rx="4" />
+                  <path d="M24 40l8-10 8 10H24z" fill="white" stroke="white" stroke-width="2" />
+                </svg>
+
               </div>
               <span className="text-xl font-bold text-gray-900">Media Box</span>
               <span className="text-xs bg-indigo-100 text-indigo-800 py-0.5 px-2 rounded-full ml-2 font-medium">by AbDox</span>
             </Link>
           </div>
-          
+
           <div className="hidden md:flex items-center space-x-1">
             <Link
               to="/image-tools"
