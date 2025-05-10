@@ -60,7 +60,13 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
                 to="/image-tools?tool=resize"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
-                Resize & Crop
+                Resize
+              </Link>
+              <Link
+                to="/image-tools?tool=crop"
+                className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
+              >
+                Crop
               </Link>
               <Link
                 to="/image-tools?tool=convert"
