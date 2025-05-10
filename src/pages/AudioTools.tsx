@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Scissors, Volume2, Clock, Mic, Activity, FilePlus } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
@@ -89,26 +89,26 @@ const AudioTools = () => {
               <FilePlus className="w-4 h-4 mr-2" />
               NEW
             </button>
-            <button
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'trim'
                   ? 'text-indigo-600 border-b-2 border-indigo-600'
                   : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/audio-tools?tool=trim'}
+              to = '/audio-tools?tool=trim'
             >
               <Scissors className="w-4 h-4 mr-2" />
               Trim & Split
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'volume'
                   ? 'text-indigo-600 border-b-2 border-indigo-600'
                   : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/audio-tools?tool=volume'}
+              to = '/audio-tools?tool=volume'
             >
               <Volume2 className="w-4 h-4 mr-2" />
               Adjust Volume
-            </button>
+            </Link>
             <button
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'speed'
                   ? 'text-indigo-600 border-b-2 border-indigo-600'
