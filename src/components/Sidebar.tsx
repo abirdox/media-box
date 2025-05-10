@@ -215,21 +215,18 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
             </h3>
             <div className="mt-2 space-y-1">
               <Link
-                onClick={() => window.location.href = '/utilities?tool=metadata'}
                 to="/utilities?tool=metadata"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 File Metadata
               </Link>
               <Link
-                onClick={() => window.location.href = '/utilities?tool=base64'}
                 to="/utilities?tool=base64"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Base64 Encoder/Decoder
               </Link>
               <Link
-                onClick={() => window.location.href = '/utilities?tool=encrypt'}
                 to="/utilities?tool=encrypt"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >

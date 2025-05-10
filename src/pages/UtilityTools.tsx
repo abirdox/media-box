@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FileText, Lock, Binary, FilePlus } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
@@ -11,7 +11,7 @@ const UtilityTools = () => {
   const [base64Output, setBase64Output] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState(false);
-  
+
   const handleFileAccepted = (files: File[]) => {
     if (files.length > 0) {
       setFile(files[0]);
@@ -27,7 +27,7 @@ const UtilityTools = () => {
     setFile(null);
     window.location.reload();
   };
-  
+
   const extractMetadata = async (file: File) => {
     const metadata: Record<string, any> = {
       name: file.name,
@@ -35,30 +35,30 @@ const UtilityTools = () => {
       type: file.type || 'Unknown',
       lastModified: new Date(file.lastModified).toLocaleString(),
     };
-    
+
     setMetadata(metadata);
   };
-  
+
   const convertToBase64 = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       const base64String = reader.result as string;
       setBase64Output(base64String.split(',')[1]);
-    
+
     };
     reader.readAsDataURL(file);
   };
-  
+
   const encryptFile = async () => {
     if (!file || !password) return;
-    
+
     setIsProcessing(true);
-    
+
     try {
       const arrayBuffer = await file.arrayBuffer();
       const encoder = new TextEncoder();
       const passwordBuffer = encoder.encode(password);
-      
+
       const key = await crypto.subtle.importKey(
         'raw',
         passwordBuffer,
@@ -66,10 +66,10 @@ const UtilityTools = () => {
         false,
         ['deriveBits', 'deriveKey']
       );
-      
+
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      
+
       const derivedKey = await crypto.subtle.deriveKey(
         {
           name: 'PBKDF2',
@@ -82,7 +82,7 @@ const UtilityTools = () => {
         true,
         ['encrypt']
       );
-      
+
       const encryptedContent = await crypto.subtle.encrypt(
         {
           name: 'AES-GCM',
@@ -91,13 +91,13 @@ const UtilityTools = () => {
         derivedKey,
         arrayBuffer
       );
-      
+
       // Combine salt + iv + encrypted content
       const combinedArray = new Uint8Array(salt.length + iv.length + encryptedContent.byteLength);
       combinedArray.set(salt, 0);
       combinedArray.set(iv, salt.length);
       combinedArray.set(new Uint8Array(encryptedContent), salt.length + iv.length);
-      
+
       // Create and download encrypted file
       const blob = new Blob([combinedArray], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
@@ -114,7 +114,7 @@ const UtilityTools = () => {
       setIsProcessing(false);
     }
   };
-  
+
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -122,7 +122,7 @@ const UtilityTools = () => {
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
-  
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
   };
@@ -130,7 +130,7 @@ const UtilityTools = () => {
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-4">Utility Tools</h1>
-      
+
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-8">
         <div className="border-b border-gray-200">
           <div className="flex overflow-x-auto hide-scrollbar">
@@ -141,49 +141,46 @@ const UtilityTools = () => {
               <FilePlus className="w-4 h-4 mr-2" />
               NEW
             </button>
-            <button
-              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
-                currentTool === 'metadata' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+            <Link
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'metadata'
+                  ? 'text-indigo-600 border-b-2 border-indigo-600'
                   : 'text-gray-500 hover:text-gray-700'
-              }`}
-              onClick={() => window.location.href = '/utilities?tool=metadata'}
+                }`}
+              to='/utilities?tool=metadata'
             >
               <FileText className="w-4 h-4 mr-2" />
               File Metadata
-            </button>
-            <button
-              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
-                currentTool === 'base64' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+            </Link>
+            <Link
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'base64'
+                  ? 'text-indigo-600 border-b-2 border-indigo-600'
                   : 'text-gray-500 hover:text-gray-700'
-              }`}
-              onClick={() => window.location.href = '/utilities?tool=base64'}
+                }`}
+              to='/utilities?tool=base64'
             >
               <Binary className="w-4 h-4 mr-2" />
               Base64 Converter
-            </button>
-            <button
-              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
-                currentTool === 'encrypt' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+            </Link>
+            <Link
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'encrypt'
+                  ? 'text-indigo-600 border-b-2 border-indigo-600'
                   : 'text-gray-500 hover:text-gray-700'
-              }`}
-              onClick={() => window.location.href = '/utilities?tool=encrypt'}
+                }`}
+              to='/utilities?tool=encrypt'
             >
               <Lock className="w-4 h-4 mr-2" />
               File Encryption
-            </button>
+            </Link>
           </div>
         </div>
-        
+
         <div className="p-6">
-          <FileDropzone 
-            onFilesAccepted={handleFileAccepted} 
+          <FileDropzone
+            onFilesAccepted={handleFileAccepted}
             acceptedFileTypes="*/*"
             description="Drag & drop a file here, or click to select"
           />
-          
+
           {file && (
             <div className="mt-6">
               {currentTool === 'metadata' && metadata && (
@@ -199,7 +196,7 @@ const UtilityTools = () => {
                   </div>
                 </div>
               )}
-              
+
               {currentTool === 'base64' && base64Output && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-medium text-gray-900">Base64 Output</h3>
@@ -218,7 +215,7 @@ const UtilityTools = () => {
                   </div>
                 </div>
               )}
-              
+
               {currentTool === 'encrypt' && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-medium text-gray-900">File Encryption</h3>

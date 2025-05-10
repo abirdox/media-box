@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Scissors, Image, Type, Clock, Play, FilePlus, Activity } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
@@ -96,72 +96,72 @@ const VideoTools = () => {
               <FilePlus className="w-4 h-4 mr-2" />
               NEW
             </button>
-            <button
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'trim' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
-              onClick={() => window.location.href = '/video-tools?tool=trim'}
+              to = '/video-tools?tool=trim'
             >
               <Scissors className="w-4 h-4 mr-2" />
               Trim Video
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'extract' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
-              onClick={() => window.location.href = '/video-tools?tool=extract'}
+              to = '/video-tools?tool=extract'
             >
               <Image className="w-4 h-4 mr-2" />
               Extract Frames
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'overlay' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
-              onClick={() => window.location.href = '/video-tools?tool=overlay'}
+              to = '/video-tools?tool=overlay'
             >
               <Type className="w-4 h-4 mr-2" />
               Add Overlays
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'speed' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
-              onClick={() => window.location.href = '/video-tools?tool=speed'}
+              to = '/video-tools?tool=speed'
             >
               <Clock className="w-4 h-4 mr-2" />
               Change Speed
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'audio' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
-              onClick={() => window.location.href = '/video-tools?tool=audio'}
+              to = '/video-tools?tool=audio'
             >
               <Activity className="w-4 h-4 mr-2" />
               To Audio
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${
                 currentTool === 'player' 
                   ? 'text-indigo-600 border-b-2 border-indigo-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
-              onClick={() => window.location.href = '/video-tools?tool=player'}
+              to = '/video-tools?tool=player'
             >
               <Play className="w-4 h-4 mr-2" />
               Video Player
-            </button>
+            </Link>
           </div>
         </div>
         

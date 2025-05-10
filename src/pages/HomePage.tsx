@@ -1,4 +1,3 @@
-import React from 'react';
 import { FileImage, FileVideo, FileAudio, FileText, Settings, Zap } from 'lucide-react';
 import ToolCard from '../components/ToolCard';
 

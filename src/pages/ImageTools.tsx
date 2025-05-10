@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Crop, FileType, Compass as Compress, Paintbrush, Type, FilePlus, Move } from 'lucide-react';
 import FileDropzone from '../components/FileDropzone';
 
@@ -99,66 +99,66 @@ const ImageTools = () => {
               <FilePlus className="w-4 h-4 mr-2" />
               NEW
             </button>
-            <button
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'resize'
                 ? 'text-indigo-600 border-b-2 border-indigo-600'
                 : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/image-tools?tool=resize'}
+              to = '/image-tools?tool=resize'
             >
               <Move className="w-4 h-4 mr-2" />
               Resize
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'crop'
                 ? 'text-indigo-600 border-b-2 border-indigo-600'
                 : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/image-tools?tool=crop'}
+              to = '/image-tools?tool=crop'
             >
               <Crop className="w-4 h-4 mr-2" />
               Crop
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'convert'
                 ? 'text-indigo-600 border-b-2 border-indigo-600'
                 : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/image-tools?tool=convert'}
+              to = '/image-tools?tool=convert'
             >
               <FileType className="w-4 h-4 mr-2" />
               Format Conversion
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'compress'
                 ? 'text-indigo-600 border-b-2 border-indigo-600'
                 : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/image-tools?tool=compress'}
+              to = '/image-tools?tool=compress'
             >
               <Compress className="w-4 h-4 mr-2" />
               Compression
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'filters'
                 ? 'text-indigo-600 border-b-2 border-indigo-600'
                 : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/image-tools?tool=filters'}
+              to = '/image-tools?tool=filters'
             >
               <Paintbrush className="w-4 h-4 mr-2" />
               Filters & Effects
-            </button>
-            <button
+            </Link>
+            <Link
               className={`px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center ${currentTool === 'watermark'
                 ? 'text-indigo-600 border-b-2 border-indigo-600'
                 : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => window.location.href = '/image-tools?tool=watermark'}
+              to = '/image-tools?tool=watermark'
             >
               <Type className="w-4 h-4 mr-2" />
               Watermark
-            </button>
+            </Link>
           </div>
         </div>
 
