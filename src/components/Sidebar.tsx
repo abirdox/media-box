@@ -28,19 +28,19 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
       {/* Sidebar */}
       <aside
         className={`
-          fixed md:sticky top-0 md:top-16 bottom-0 left-0 md:h-[calc(100vh-4rem)] w-64 bg-white border-r border-gray-200
-          transform transition-transform duration-300 ease-in-out z-30 md:translate-x-0
-          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+          fixed top-0 left-0 bottom-0 md:relative w-64 bg-white border-r border-gray-200
+          transform transition-transform duration-300 ease-in-out z-30 pb-16 md:pb-0
+          ${isOpen ? 'translate-x-0' : '-translate-x-full'} 
+          md:translate-x-0 md:w-64 md:block
         `}
       >
         <div className="h-16 border-b border-gray-200 flex items-center justify-between px-4 md:hidden">
           <Link to="/" className="flex items-center">
             <div className="w-8 h-8 rounded bg-indigo-600 flex items-center justify-center mr-2">
-              {/* <Settings className="w-5 h-5 text-white" /> */}
               <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
                 <rect width="64" height="64" fill="#463dd9" rx="10" />
-                <rect x="12" y="12" width="40" height="40" fill="none" stroke="white" stroke-width="6" rx="4" />
-                <path d="M24 40l8-10 8 10H24z" fill="white" stroke="white" stroke-width="2" />
+                <rect x="12" y="12" width="40" height="40" fill="none" stroke="white" strokeWidth="6" rx="4" />
+                <path d="M24 40l8-10 8 10H24z" fill="white" stroke="white" strokeWidth="2" />
               </svg>
             </div>
             <span className="text-xl font-bold text-gray-900">Media Box</span>
@@ -55,7 +55,9 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
           </button>
         </div>
 
+        {/* Sidebar Links */}
         <nav className="p-4 space-y-8 overflow-y-auto h-full">
+          {/* Image Tools Section */}
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Image Tools
@@ -100,35 +102,18 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
             </div>
           </div>
 
+          {/* Video Tools Section */}
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Video Tools
             </h3>
             <div className="mt-2 space-y-1">
-              {/* <Link
-                to="/video-tools?tool=trim"
-                className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
-              >
-                Trim Video
-              </Link> */}
               <Link
                 to="/video-tools?tool=extract"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
               >
                 Extract Frames
               </Link>
-              {/* <Link
-                to="/video-tools?tool=overlay"
-                className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
-              >
-                Add Overlays
-              </Link> */}
-              {/* <Link
-                to="/video-tools?tool=speed"
-                className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
-              >
-                Change Speed
-              </Link> */}
               <Link
                 to="/video-tools?tool=audio"
                 className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
@@ -144,6 +129,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
             </div>
           </div>
 
+          {/* Audio Tools Section */}
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Audio Tools
@@ -182,6 +168,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
             </div>
           </div>
 
+          {/* Document Tools Section */}
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Document Tools
@@ -214,6 +201,7 @@ const Sidebar = ({ isOpen, closeSidebar }: SidebarProps) => {
             </div>
           </div>
 
+          {/* Utilities Section */}
           <div>
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Utilities
