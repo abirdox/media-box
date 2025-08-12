@@ -8,9 +8,9 @@ const Footer = () => {
         {/* Copyright */}
         <div className="text-sm text-gray-500">
           &copy; {new Date().getFullYear()} 
-          <span className="bg-indigo-100 text-indigo-800 text-xs font-medium px-2 py-0.5 mx-3 rounded-full">
-            AbDox.
-          </span>
+          <a href="https://cryptdox.com/" target="_blank" className="bg-indigo-100 text-indigo-800 text-xs font-medium px-2 py-0.5 mx-3 rounded-full">
+            CryptDox.
+          </a>
           All rights reserved.
         </div>
 

@@ -40,8 +40,8 @@ const Header = ({ toggleSidebar }: HeaderProps) => {
                 </svg>
               </div>
               <span className="text-xl font-bold text-gray-900">Media Box</span>
-              <span className="text-xs bg-indigo-100 text-indigo-800 py-0.5 px-2 rounded-full ml-2 font-medium">by AbDox</span>
             </Link>
+              <a  href="https://cryptdox.com/" target="_blank" className="text-xs bg-indigo-100 text-indigo-800 py-0.5 px-2 rounded-full ml-2 font-medium">by CryptDox</a>
           </div>
 
           {/* Right: Navigation */}
